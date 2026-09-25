@@ -1,0 +1,22 @@
+{
+  "name": "week-02-react-study",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite 스터디 --config vite.config.ts --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "tsc --noEmit && vite build 스터디 --config vite.config.ts",
+    "preview": "vite preview 스터디 --config vite.config.ts --host 127.0.0.1 --port 5174 --strictPort"
+  },
+  "dependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.0"
+  }
+}

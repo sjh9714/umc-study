@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- 이름·소개·기술 목록·링크·버튼으로 자기소개 구조 만들기 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>진혁 소개</title>
+</head>
+<body>
+  <!-- 요구사항 6: main·header·section 중 두 개 이상의 시맨틱 태그 -->
+  <main>
+    <header>
+      <!-- 요구사항 1·2: 이름을 나타내는 제목과 한 줄 소개 -->
+      <h1>진혁</h1>
+      <p>웹 개발을 공부하고, 함께 코드를 읽고 실행하는 스터디를 진행합니다.</p>
+    </header>
+    <section aria-labelledby="skills-title">
+      <h2 id="skills-title">배우고 싶은 기술</h2>
+      <!-- 요구사항 3: 배우고 싶은 기술 세 가지 -->
+      <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+      </ul>
+    </section>
+    <!-- 요구사항 4·5: 자주 방문하는 사이트 링크와 클릭할 수 있는 버튼 -->
+    <p><a href="https://developer.mozilla.org/ko/">MDN 웹 개발 문서</a></p>
+    <button type="button">인사하기</button>
+  </main>
+</body>
+</html>

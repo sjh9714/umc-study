@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- 7-4 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>선택자 오류 수정</title>
+</head>
+<body>
+  <main>
+    <h1>선택자 오류 수정</h1>
+    <p id="message">버튼을 눌러 주세요.</p>
+    <button id="greeting-button" type="button">인사하기</button>
+  </main>
+  <script>
+    // 5. ID 수정
+    const button = document.querySelector("#greeting-button");
+    button.addEventListener("click", function () {
+      const message = document.querySelector("#message");
+      message.textContent = "웹 개발을 시작합니다!";
+    });
+  </script>
+</body>
+</html>

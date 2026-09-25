@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "UMC: 현재 TypeScript 실행",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/scripts/run-typescript.mjs",
+      "args": [
+        "${file}"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "UMC: 2-FE 스터디 실행",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm dev",
+      "cwd": "${workspaceFolder}/2-FE"
+    },
+    {
+      "name": "UMC: 2-FE 영화 미션 실행",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm dev",
+      "cwd": "${workspaceFolder}/2-FE/과제/미션/umcine"
+    }
+  ]
+}

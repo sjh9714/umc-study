@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- 3-1 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3. HTML 기초</title>
+</head>
+
+<body>
+  <header>
+    <h1>안녕하세요!</h1>
+    <p>웹 개발을 시작합니다.</p>
+
+    <nav aria-label="이 페이지의 내용">
+      <a href="#tags">자주 쓰는 태그</a> ·
+      <a href="#semantic">시맨틱 구조</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 3-3 -->
+    <section id="tags">
+      <h2>배우고 싶은 기술</h2>
+      <p>하나의 문단입니다.</p>
+      <a href="https://developer.mozilla.org/">MDN 방문하기</a>
+      <p>
+
+        <img src="https://images.unsplash.com/photo-1621839673705-6617adf9e890?q=80&w=3432&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="코드 로고" width="300">
+      </p>
+      <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+      </ul>
+      <button type="button">인사하기</button>
+
+    </section>
+
+    <!-- 3-4 -->
+    <section id="semantic">
+      <h2>이번 주 학습</h2>
+      <article>
+        <h3>학습 기록 예시</h3>
+        <p>header·nav·main·section·article·aside·footer는 내용의 역할을 나타냅니다.</p>
+      </article>
+    </section>
+    <aside>
+      <h2>관련 학습</h2>
+      <a href="../4.%20CSS%20기초/index.html">다음 파트: CSS</a>
+    </aside>
+
+    <!-- 추가: 입력 요소와 label -->
+    <section>
+      <h2>소개 입력 칸</h2>
+      <p>
+        <label for="nickname">닉네임</label>
+        <input id="nickname" name="nickname" type="text">
+      </p>
+      <p>
+        <label for="message">한 줄 소개</label>
+        <textarea id="message" name="message"></textarea>
+      </p>
+
+    </section>
+
+  </main>
+  <footer>
+    <p>UMC 0주차 · HTML 실습</p>
+  </footer>
+</body>
+</html>

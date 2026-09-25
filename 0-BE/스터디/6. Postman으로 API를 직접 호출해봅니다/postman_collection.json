@@ -1,0 +1,122 @@
+{
+  "info": {
+    "name": "UMC 0주차 · 6. Postman 실습 4가지",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "JSONPlaceholder의 POST는 실제로 영구 저장되지 않는다."
+  },
+  "item": [
+    {
+      "name": "0-BE-6.3 · 실습 1: 게시글 조회",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jsonplaceholder.typicode.com/posts/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"예상 상태 코드\", () => pm.response.to.have.status(200));",
+              "pm.test(\"게시글 ID\", () => pm.expect(pm.response.json().id).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0-BE-6.4 · 실습 2: 조건 검색",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jsonplaceholder.typicode.com/comments?postId=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"예상 상태 코드\", () => pm.response.to.have.status(200));",
+              "pm.test(\"조건에 맞는 댓글 배열\", () => { const data = pm.response.json(); pm.expect(data).to.be.an(\"array\").and.not.empty; pm.expect(data.every(x => x.postId === 1)).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0-BE-6.5 · 실습 3: 게시글 생성",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jsonplaceholder.typicode.com/posts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"첫 번째 API 테스트 글\",\n  \"body\": \"Postman으로 백엔드 서버에 데이터를 전송했습니다!\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"예상 상태 코드\", () => pm.response.to.have.status(201));",
+              "pm.test(\"모의 생성 ID\", () => pm.expect(pm.response.json().id).to.eql(101));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "0-BE-6.6 · 실습 4: 없는 게시글",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://jsonplaceholder.typicode.com/posts/99999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"예상 상태 코드\", () => pm.response.to.have.status(404));",
+              "pm.test(\"빈 객체\", () => pm.expect(pm.response.json()).to.eql({}));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

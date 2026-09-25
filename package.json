@@ -1,0 +1,16 @@
+{
+  "name": "umc-study-workbooks",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "ts": "node scripts/run-typescript.mjs",
+    "ts:check": "node scripts/run-typescript.mjs --check",
+    "fe:study": "pnpm --dir 2-FE dev",
+    "fe:mission": "pnpm --dir \"2-FE/과제/미션/umcine\" dev"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

@@ -8,7 +8,9 @@
     "ts": "node scripts/run-typescript.mjs",
     "ts:check": "node scripts/run-typescript.mjs --check",
     "fe:study": "pnpm --dir 2-FE dev",
-    "fe:mission": "pnpm --dir \"2-FE/과제/미션/umcine\" dev"
+    "fe:mission": "pnpm --dir \"2-FE/과제/미션/umcine\" dev",
+    "fe:week3": "pnpm --dir \"3-FE/과제/미션/umcine\" dev",
+    "be:week3": "cd \"3-BE/과제/미션/study\" && ./gradlew bootRun"
   },
   "devDependencies": {
     "typescript": "6.0.3"

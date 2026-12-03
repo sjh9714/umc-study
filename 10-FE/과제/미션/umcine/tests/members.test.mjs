@@ -138,7 +138,8 @@ test('로그인은 실패 이유를 보여 주고 성공하면 토큰을 저장�
   await page.getByRole('main').getByRole('button', { name: '로그인' }).click();
 
   await page.getByRole('link', { name: '마이페이지', exact: true }).waitFor();
-  assert.equal(new URL(page.url()).pathname, '/');
+  // 헤더는 토큰이 저장되자마자 바뀌고 홈 이동은 그 뒤에 끝나므로 주소가 바뀔 때까지 기다린다
+  await page.waitForURL(url => new URL(url).pathname === '/');
   const stored = JSON.parse(await page.evaluate(key => localStorage.getItem(key), AUTH_KEY));
   assert.deepEqual(stored.state, { accessToken: TOKEN });
   const me = requests.filter(r => r.url.pathname === '/members/me');

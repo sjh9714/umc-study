@@ -23,7 +23,7 @@ export function MovieListPage() {
   return (
     <main className="mx-auto w-full max-w-[1360px] px-5 pt-8 pb-12 sm:px-10">
       <div className="mb-7 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">영화 목록</h1>
+        <h1 className="text-2xl font-bold">지금 인기 있는 영화</h1>
         <label className="flex items-center gap-2 text-sm">
           카드 크기
           <select

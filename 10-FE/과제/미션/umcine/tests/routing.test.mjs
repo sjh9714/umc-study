@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { AUTH_KEY, TOKEN, authState, mockApis, startNext } from './support/fake-api.mjs';
 
-let server, base, browser;
+let server, base, browser, tmdbRequests;
 before(async () => {
-  ({ server, base } = await startNext(5185));
+  ({ server, base, tmdbRequests } = await startNext(5185));
   browser = await chromium.launch({ channel: 'chrome', headless: true });
 });
 after(async () => { await browser?.close(); server?.kill(); });
@@ -20,12 +20,13 @@ async function open(overrides) {
   return { page, errors, requests };
 }
 
-test('목록은 TMDB 인기 영화를 토큰과 함께 요청하고 포스터가 없으면 안내를 표시한다', async () => {
+test('목록은 TMDB 인기 영화를 중계 경로로 토큰 없이 요청하고 포스터가 없으면 안내를 표시한다', async () => {
   const { page, errors, requests } = await open();
   await page.goto(base);
   await page.getByRole('link', { name: '파이트 클럽', exact: true }).waitFor();
-  const popular = requests.find(r => r.url.pathname === '/3/movie/popular');
-  assert.equal(popular.authorization, 'Bearer test-token');
+  const popular = requests.find(r => r.url.pathname === '/api/tmdb/movie/popular');
+  // 토큰은 브라우저 요청에 없고 서버의 중계 경로가 붙인다
+  assert.equal(popular.authorization, undefined);
   assert.equal(popular.url.searchParams.get('language'), 'ko-KR');
   assert.equal(popular.url.searchParams.get('page'), '1');
   assert.equal(await page.locator('main article').count(), 7);
@@ -57,10 +58,10 @@ test('검색은 URL의 검색어로 요청하고 빈 검색어는 요청하지 �
   const { page, errors, requests } = await open();
   await page.goto(`${base}/search`);
   await page.getByText('검색어를 입력해 주세요.', { exact: true }).waitFor();
-  assert.equal(requests.filter(r => r.url.pathname === '/3/search/movie').length, 0);
+  assert.equal(requests.filter(r => r.url.pathname === '/api/tmdb/search/movie').length, 0);
   await page.goto(`${base}/search?query=%20dark%20`);
   await page.getByText('영화 1편', { exact: true }).waitFor();
-  const search = requests.find(r => r.url.pathname === '/3/search/movie');
+  const search = requests.find(r => r.url.pathname === '/api/tmdb/search/movie');
   assert.equal(search.url.searchParams.get('query'), 'dark');
   assert.equal(search.url.searchParams.get('include_adult'), 'false');
   assert.equal(await page.locator('main a[href="/movies/155"]').count() > 0, true);
@@ -125,7 +126,7 @@ test('상세는 잘못된 번호는 요청하지 않고 404와 다른 오류를 
     await page.goto(`${base}/movies/${id}`);
     await page.getByRole('heading', { name: '올바르지 않은 영화 번호예요.', exact: true }).waitFor();
   }
-  assert.equal(requests.filter(r => r.url.pathname.startsWith('/3/movie/') && r.url.pathname !== '/3/movie/popular').length, 0);
+  assert.equal(requests.filter(r => r.url.pathname.startsWith('/api/tmdb/movie/') && r.url.pathname !== '/api/tmdb/movie/popular').length, 0);
   await page.goto(`${base}/movies/999999`);
   await page.getByRole('heading', { name: '영화를 찾을 수 없어요.', exact: true }).waitFor();
   await page.close();
@@ -137,7 +138,7 @@ test('상세는 잘못된 번호는 요청하지 않고 404와 다른 오류를 
 
 test('목록은 페이지마다 따로 요청하고 다시 연 페이지는 캐시를 쓴다', async () => {
   const { page, errors, requests } = await open();
-  const popular = n => requests.filter(r => r.url.pathname === '/3/movie/popular' && r.url.searchParams.get('page') === String(n)).length;
+  const popular = n => requests.filter(r => r.url.pathname === '/api/tmdb/movie/popular' && r.url.searchParams.get('page') === String(n)).length;
   const firstCard = () => page.locator('main article').first().innerText();
   await page.goto(base);
   await page.getByRole('link', { name: '파이트 클럽', exact: true }).waitFor();
@@ -160,7 +161,7 @@ test('상세와 검색은 화면을 다시 열면 캐시를 다시 쓴다', asyn
   await page.getByRole('link', { name: '영화 목록', exact: true }).click();
   await page.locator('main a[href="/movies/550"]').first().click();
   await page.getByRole('heading', { name: '파이트 클럽', exact: true }).waitFor();
-  assert.equal(count('/3/movie/550'), 1);
+  assert.equal(count('/api/tmdb/movie/550'), 1);
 
   await page.goto(`${base}/search?query=dark`);
   await page.getByText('영화 1편', { exact: true }).waitFor();
@@ -169,7 +170,7 @@ test('상세와 검색은 화면을 다시 열면 캐시를 다시 쓴다', asyn
   await page.getByRole('link', { name: '파이트 클럽', exact: true }).waitFor();
   await page.goBack();
   await page.getByRole('link', { name: '다크 나이트', exact: true }).waitFor();
-  assert.equal(requests.filter(r => r.url.pathname === '/3/search/movie' && r.url.searchParams.get('query') === 'dark').length, 1);
+  assert.equal(requests.filter(r => r.url.pathname === '/api/tmdb/search/movie' && r.url.searchParams.get('query') === 'dark').length, 1);
   await page.close();
 });
 
@@ -204,4 +205,19 @@ test('선택: 현재 메뉴만 활성화되고 모바일에서 가로로 넘치�
   assert.equal(await page.locator('[aria-label="영화 목록"]').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 1);
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test('TMDB 중계 경로는 서버에서 토큰을 붙이고 화면에서 쓰지 않는 경로는 막는다', async () => {
+  const response = await fetch(`${base}/api/tmdb/movie/popular?language=ko-KR&page=2`);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).results.length, 7);
+  const forwarded = tmdbRequests.at(-1);
+  assert.equal(forwarded.url.pathname, '/3/movie/popular');
+  assert.equal(forwarded.url.searchParams.get('page'), '2');
+  assert.equal(forwarded.authorization, 'Bearer test-token');
+
+  const before = tmdbRequests.length;
+  assert.equal((await fetch(`${base}/api/tmdb/account`)).status, 404);
+  assert.equal((await fetch(`${base}/api/tmdb/movie/550/account_states`)).status, 404);
+  assert.equal(tmdbRequests.length, before);
 });

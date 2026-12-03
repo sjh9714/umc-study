@@ -1,7 +1,9 @@
 // TMDB와 백엔드 응답을 가로채서 토큰, 서버 없이 테스트한다
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 
-export const TMDB = "https://api.themoviedb.org/3";
+// 브라우저는 TMDB가 아니라 같은 사이트의 중계 경로로 요청한다
+export const TMDB = "/api/tmdb";
 export const API = "http://localhost:8080";
 
 export const movies = [
@@ -57,12 +59,12 @@ export async function mockApis(target, overrides = {}) {
   const fail = (route, status, code, message) => json(route, status, { isSuccess: false, code, message, result: null });
   await target.route("https://image.tmdb.org/**", (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: PNG }));
-  await target.route(`${TMDB}/**`, async (route) => {
+  await target.route(`**${TMDB}/**`, async (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     const url = new URL(request.url());
     requests.push({ url, authorization: request.headers().authorization });
-    const path = url.pathname.replace("/3/", "");
+    const path = url.pathname.replace(`${TMDB}/`, "");
     if (path === "movie/popular") {
       if (overrides.popular) return overrides.popular(route, url);
       const page = Number(url.searchParams.get("page"));
@@ -164,10 +166,24 @@ export async function mockApis(target, overrides = {}) {
 }
 
 // Next.js 개발 서버를 띄운다. 경로는 처음 열 때 컴파일되므로 테스트 전에 한 번씩 열어 둔다
+// 중계 경로(src/app/api/tmdb)가 서버에서 보내는 요청을 받는 가짜 TMDB. 받은 요청을 기록한다
+async function startFakeTmdb(port) {
+  const requests = [];
+  const server = createServer((req, res) => {
+    requests.push({ url: new URL(req.url, `http://127.0.0.1:${port}`), authorization: req.headers.authorization });
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ page: 1, results: movies, total_pages: 1, total_results: movies.length }));
+  });
+  await new Promise((resolve) => server.listen(port, "127.0.0.1", resolve));
+  server.unref();
+  return { url: `http://127.0.0.1:${port}/3`, requests };
+}
+
 export async function startNext(port) {
+  const tmdb = await startFakeTmdb(port + 1000);
   const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1", "--port", String(port)], {
     stdio: "pipe",
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_TMDB_API_BASE_URL: TMDB, NEXT_PUBLIC_TMDB_ACCESS_TOKEN: "test-token", NEXT_PUBLIC_API_BASE_URL: API },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", TMDB_API_BASE_URL: tmdb.url, TMDB_ACCESS_TOKEN: "test-token", NEXT_PUBLIC_API_BASE_URL: API },
   });
   let output = "";
   server.stdout.on("data", (chunk) => { output += chunk; });
@@ -180,5 +196,5 @@ export async function startNext(port) {
   }
   if (!ready) throw new Error(`Next.js 개발 서버가 뜨지 않았어요.\n${output}`);
   for (const path of ["/login", "/signup", "/search", "/my", "/my/edit", "/movies/550"]) await fetch(base + path);
-  return { server, base };
+  return { server, base, tmdbRequests: tmdb.requests };
 }
